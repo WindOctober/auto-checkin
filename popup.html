@@ -1,0 +1,217 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <title>Multi Site Daily Task Board</title>
+  <style>
+    :root {
+      --bg-1: #0b1220;
+      --bg-2: #121b2f;
+      --panel: rgba(255, 255, 255, 0.9);
+      --line: rgba(255, 255, 255, 0.25);
+      --text: #0f172a;
+      --muted: #475569;
+      --ok: #166534;
+      --warn: #9a3412;
+      --err: #991b1b;
+      --pending: #334155;
+      --shadow: 0 12px 28px rgba(9, 16, 29, 0.35);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      width: 420px;
+      min-height: 560px;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 0% 0%, #1d4ed8 0%, transparent 36%),
+        radial-gradient(circle at 100% 0%, #0ea5e9 0%, transparent 38%),
+        linear-gradient(160deg, var(--bg-1), var(--bg-2));
+      padding: 14px;
+    }
+
+    .board {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow);
+    }
+
+    .header {
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--panel);
+      margin-bottom: 12px;
+    }
+
+    .title {
+      font-size: 18px;
+      font-weight: 700;
+      margin: 0;
+      letter-spacing: 0.2px;
+    }
+
+    .subtitle {
+      margin: 6px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .actions {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: transform .12s ease, opacity .12s ease;
+    }
+
+    button:hover { transform: translateY(-1px); }
+    button:disabled { opacity: 0.6; cursor: default; transform: none; }
+
+    .btn-main {
+      color: #fff;
+      background: linear-gradient(135deg, #2563eb, #0ea5e9);
+    }
+
+    .btn-sub {
+      color: #0f172a;
+      background: #e2e8f0;
+    }
+
+    .tasks, .logs {
+      border-radius: 12px;
+      background: var(--panel);
+      padding: 10px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #111827;
+    }
+
+    .task-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px;
+      margin-bottom: 8px;
+      background: #fff;
+    }
+
+    .task-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .task-name {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .task-desc {
+      margin: 5px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .task-meta {
+      margin-top: 7px;
+      font-size: 11px;
+      color: #64748b;
+      line-height: 1.35;
+    }
+
+    .status {
+      font-size: 11px;
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-weight: 700;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .status-pending { color: var(--pending); background: #e2e8f0; border-color: #cbd5e1; }
+    .status-running { color: #0c4a6e; background: #dbeafe; border-color: #93c5fd; }
+    .status-done { color: var(--ok); background: #dcfce7; border-color: #86efac; }
+    .status-failed { color: var(--err); background: #fee2e2; border-color: #fca5a5; }
+
+    .mini-btn {
+      margin-top: 8px;
+      background: #f1f5f9;
+      color: #0f172a;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 11px;
+    }
+
+    .log-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      max-height: 150px;
+      overflow: auto;
+    }
+
+    .log-item {
+      font-size: 11px;
+      line-height: 1.35;
+      padding: 5px 0;
+      border-bottom: 1px dashed #e2e8f0;
+      color: #334155;
+      word-break: break-word;
+    }
+
+    .log-item.warn { color: var(--warn); }
+    .log-item.error { color: var(--err); }
+
+    .empty {
+      font-size: 12px;
+      color: #64748b;
+      padding: 6px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="board">
+    <div class="header">
+      <h1 class="title">Multi Site Daily Task Board</h1>
+      <p id="day-info" class="subtitle">加载中...</p>
+      <div class="actions">
+        <button class="btn-main" id="run-all">执行今日全部任务</button>
+        <button class="btn-sub" id="refresh">刷新</button>
+        <button class="btn-sub" id="clear-logs">清空日志</button>
+      </div>
+    </div>
+
+    <div class="tasks">
+      <h2 class="section-title">每日任务</h2>
+      <div id="task-list"></div>
+    </div>
+
+    <div class="logs">
+      <h2 class="section-title">最近日志</h2>
+      <ul id="log-list" class="log-list"></ul>
+    </div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+﻿{
+  "manifest_version": 2,
+  "name": "Multi Site Daily Task Board",
+  "version": "0.2.0",
+  "description": "Auto-run daily website tasks on Firefox startup with a task board UI.",
+  "permissions": [
+    "tabs",
+    "storage",
+    "alarms",
+    "https://duckcoding.com/*"
+  ],
+  "background": {
+    "scripts": [
+      "background.js"
+    ]
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://duckcoding.com/console/personal*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ],
+  "browser_action": {
+    "default_title": "Multi Site Daily Task Board",
+    "default_popup": "popup.html"
+  },
+  "applications": {
+    "gecko": {
+      "id": "daily-task-board@local"
+    }
+  }
+}
